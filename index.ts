@@ -12,7 +12,7 @@ import mongoose from "mongoose";
 import CommentMongoose from "./models/Comment.js";
 
 
-const MONGOODB = "mongodb+srv://joseandresrando_db_user:JoseCapoPro@curso-graph.k36ldzp.mongodb.net/?retryWrites=true&w=majority&appName=curso-graph";
+const MONGOODB = "mongodb+srv://joseandresrando_db_user:*********@curso-graph.k36ldzp.mongodb.net/?retryWrites=true&w=majority&appName=curso-graph";
 const port = 4000;
 
 const typeDefs = `
