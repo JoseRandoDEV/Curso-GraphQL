@@ -1,0 +1,137 @@
+import { ApolloServer } from "@apollo/server"
+import { startStandaloneServer } from "@apollo/server/standalone"
+import { GraphQLError } from "graphql"
+import { v1 as uuid } from "uuid"
+
+// DECORADORES 3
+// @deprecated(reason: "Use userlength instead.")
+// @skip(if: Boolean!)
+// @include(if: Boolean!)
+
+// origen de datos
+
+const users = [
+    {
+        id: "1",
+        name: "Alice",
+        surname: "Smith",
+        street: "123 Main St",
+        zipCode: "12345",
+        city: "Wonderland",
+        phone: "555-1234"
+    },
+    {
+        id: "2",
+        name: "Bob",
+        surname: "Johnson",
+        street: "456 Elm St",
+        zipCode: "67890",
+        city: "Builderland",
+        phone: "555-5678"
+    },
+    {
+        id: "3",
+        name: "Charlie",
+        surname: "Brown",
+        street: "789 Oak St",
+        zipCode: "11223",
+        city: "Peanutsville",
+        phone: "555-9012"
+    },
+    {
+        id: "4",
+        name: "Diana",
+        surname: "Prince",
+        street: "321 Maple St",
+        zipCode: "33445",
+        city: "Themyscira",
+        phone: "555-3456"
+    },
+    {
+        id: "5",
+        name: "Ethan",
+        surname: "Hunt",
+        street: "654 Pine St",
+        zipCode: "55667",
+        city: "Spycity",
+        phone: "555-7890"
+    }
+]
+
+// definicion de tipos
+
+const typeDefs = `
+    type User {
+        id: ID!
+        name: String!
+        surname: String!
+        street: String!
+        zipCode: Int!
+        phone: String
+        city: String!
+        address: String
+    }
+
+    type Query {
+        allUsers: [User]
+        userCount: Int! @deprecated(reason: "Use userlength instead.") 
+        userLength: Int!
+        findUserByName(name: String!): User
+        findUserById(id: ID!): User
+    }
+        
+    type Mutation {
+        addUser(
+            name: String!
+            surname: String!
+            street: String!
+            zipCode: Int!
+            phone: String
+            city: String!
+            ): User
+    }
+`
+
+// solucionadores
+
+const resolvers = {
+    User: {
+        address: (parent) => `${parent.street}, ${parent.zipCode} ${parent.city}`
+    },
+    Query: {
+        allUsers: () => users,
+        userCount: () => users.length,
+        userLength: () => users.length,
+        findUserByName: (parent, args) => users.find(user => user.name === args.name),
+        findUserById: (parent, args) => users.find(user => user.id === args.id)
+    },
+    Mutation: {
+        addUser: (parent, args) => {
+            if (users.find(user => user.name === args.name)) {
+                throw new GraphQLError("El nombre de usuario ya existe", {
+                    extensions: {
+                        code: "BAD_USER_INPUT"
+                    }
+                })
+            }
+            const user = { ...args, id: uuid() }
+            users.push(user)
+            return user
+        }
+    }
+}
+
+
+const server = new ApolloServer({ typeDefs, resolvers })
+
+const { url } = await startStandaloneServer(server, {
+    listen: { port: 4000 }
+})
+
+console.log(`Servidor listo en la URL ${url}`)
+
+// mutaciones
+
+// suscripciones
+
+// Video voy por 1:49min
